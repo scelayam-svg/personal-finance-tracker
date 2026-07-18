@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { createAccountSchema, updateAccountSchema } from "./accounts.schema";
+import { getIdParam } from "../../utils/params";
 import {
   createAccount,
   getAccountsByUser,
@@ -27,7 +28,8 @@ export async function list(req: AuthRequest, res: Response) {
 
 export async function getOne(req: AuthRequest, res: Response) {
   try {
-    const account = await getAccountById(req.user!.userId, req.params.id);
+    const id = getIdParam(req.params.id);
+    const account = await getAccountById(req.user!.userId, id);
     return res.status(200).json(account);
   } catch (err) {
     if (err instanceof Error && err.message === "ACCOUNT_NOT_FOUND") {
@@ -45,7 +47,8 @@ export async function update(req: AuthRequest, res: Response) {
   }
 
   try {
-    const account = await updateAccount(req.user!.userId, req.params.id, parsed.data);
+    const id = getIdParam(req.params.id);
+    const account = await updateAccount(req.user!.userId, id, parsed.data);
     return res.status(200).json(account);
   } catch (err) {
     if (err instanceof Error && err.message === "ACCOUNT_NOT_FOUND") {
@@ -57,7 +60,8 @@ export async function update(req: AuthRequest, res: Response) {
 
 export async function remove(req: AuthRequest, res: Response) {
   try {
-    await deleteAccount(req.user!.userId, req.params.id);
+    const id = getIdParam(req.params.id);
+    await deleteAccount(req.user!.userId, id);
     return res.status(204).send();
   } catch (err) {
     if (err instanceof Error && err.message === "ACCOUNT_NOT_FOUND") {
