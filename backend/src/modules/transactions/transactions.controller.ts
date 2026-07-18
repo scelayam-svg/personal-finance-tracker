@@ -1,3 +1,5 @@
+import { Parser } from "json2csv";
+import { exportTransactionsToCsv } from "./transactions.service";
 import { Response } from "express";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { getIdParam } from "../../utils/params";
@@ -97,4 +99,43 @@ export async function remove(req: AuthRequest, res: Response) {
     if (handled) return handled;
     throw err;
   }
+}
+
+export async function exportCsv(req: AuthRequest, res: Response) {
+  const { accountId, categoryId, startDate, endDate } = req.query;
+
+  const transactions = await exportTransactionsToCsv(req.user!.userId, {
+    accountId: accountId as string | undefined,
+    categoryId: categoryId as string | undefined,
+    startDate: startDate as string | undefined,
+    endDate: endDate as string | undefined,
+  });
+
+  const rows = transactions.map((t) => ({
+    fecha: t.date.toISOString().split("T")[0],
+    tipo: t.type === "INCOME" ? "Ingreso" : "Gasto",
+    monto: t.amount.toString(),
+    moneda: t.account.currency,
+    montoEnColones: t.amountInBaseCurrency.toString(),
+    categoria: t.category.name,
+    cuenta: t.account.name,
+    descripcion: t.description ?? "",
+  }));
+
+  const fields = [
+    "fecha",
+    "tipo",
+    "monto",
+    "moneda",
+    "montoEnColones",
+    "categoria",
+    "cuenta",
+    "descripcion",
+  ];
+  const parser = new Parser({ fields });
+  const csv = parser.parse(rows);
+
+  res.header("Content-Type", "text/csv");
+  res.attachment(`transacciones_${new Date().toISOString().split("T")[0]}.csv`);
+  return res.send(csv);
 }

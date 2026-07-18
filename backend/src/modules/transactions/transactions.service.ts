@@ -143,3 +143,28 @@ export async function deleteTransaction(userId: string, transactionId: string) {
   await getTransactionById(userId, transactionId); // valida ownership
   return prisma.transaction.delete({ where: { id: transactionId } });
 }
+
+export async function exportTransactionsToCsv(
+  userId: string,
+  filters: { accountId?: string; categoryId?: string; startDate?: string; endDate?: string }
+) {
+  const { accountId, categoryId, startDate, endDate } = filters;
+
+  const where = {
+    account: { userId },
+    ...(accountId && { accountId }),
+    ...(categoryId && { categoryId }),
+    ...((startDate || endDate) && {
+      date: {
+        ...(startDate && { gte: new Date(startDate) }),
+        ...(endDate && { lte: new Date(endDate) }),
+      },
+    }),
+  };
+
+  return prisma.transaction.findMany({
+    where,
+    include: { account: true, category: true },
+    orderBy: { date: "desc" },
+  });
+}
