@@ -1,0 +1,100 @@
+import { Response } from "express";
+import { AuthRequest } from "../../middlewares/auth.middleware";
+import { getIdParam } from "../../utils/params";
+import {
+  createTransactionSchema,
+  updateTransactionSchema,
+  listTransactionsQuerySchema,
+} from "./transactions.schema";
+import {
+  createTransaction,
+  listTransactions,
+  getTransactionById,
+  updateTransaction,
+  deleteTransaction,
+} from "./transactions.service";
+
+function handleKnownErrors(err: unknown, res: Response) {
+  const knownErrors: Record<string, { status: number; message: string }> = {
+    ACCOUNT_NOT_FOUND: { status: 404, message: "Cuenta no encontrada" },
+    CATEGORY_NOT_FOUND: { status: 404, message: "Categoría no encontrada" },
+    TRANSACTION_NOT_FOUND: { status: 404, message: "Transacción no encontrada" },
+  };
+
+  if (err instanceof Error && knownErrors[err.message]) {
+    const { status, message } = knownErrors[err.message];
+    return res.status(status).json({ error: message });
+  }
+
+  return null;
+}
+
+export async function create(req: AuthRequest, res: Response) {
+  const parsed = createTransactionSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten().fieldErrors });
+  }
+
+  try {
+    const transaction = await createTransaction(req.user!.userId, parsed.data);
+    return res.status(201).json(transaction);
+  } catch (err) {
+    const handled = handleKnownErrors(err, res);
+    if (handled) return handled;
+    throw err;
+  }
+}
+
+export async function list(req: AuthRequest, res: Response) {
+  const parsed = listTransactionsQuerySchema.safeParse(req.query);
+
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten().fieldErrors });
+  }
+
+  const result = await listTransactions(req.user!.userId, parsed.data);
+  return res.status(200).json(result);
+}
+
+export async function getOne(req: AuthRequest, res: Response) {
+  try {
+    const id = getIdParam(req.params.id);
+    const transaction = await getTransactionById(req.user!.userId, id);
+    return res.status(200).json(transaction);
+  } catch (err) {
+    const handled = handleKnownErrors(err, res);
+    if (handled) return handled;
+    throw err;
+  }
+}
+
+export async function update(req: AuthRequest, res: Response) {
+  const parsed = updateTransactionSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.flatten().fieldErrors });
+  }
+
+  try {
+    const id = getIdParam(req.params.id);
+    const transaction = await updateTransaction(req.user!.userId, id, parsed.data);
+    return res.status(200).json(transaction);
+  } catch (err) {
+    const handled = handleKnownErrors(err, res);
+    if (handled) return handled;
+    throw err;
+  }
+}
+
+export async function remove(req: AuthRequest, res: Response) {
+  try {
+    const id = getIdParam(req.params.id);
+    await deleteTransaction(req.user!.userId, id);
+    return res.status(204).send();
+  } catch (err) {
+    const handled = handleKnownErrors(err, res);
+    if (handled) return handled;
+    throw err;
+  }
+}
