@@ -1,5 +1,3 @@
-import { Parser } from "json2csv";
-import { exportTransactionsToCsv } from "./transactions.service";
 import { Response } from "express";
 import { AuthRequest } from "../../middlewares/auth.middleware";
 import { getIdParam } from "../../utils/params";
@@ -14,7 +12,10 @@ import {
   getTransactionById,
   updateTransaction,
   deleteTransaction,
+  exportTransactionsToCsv,
+  getMonthlySummary,
 } from "./transactions.service";
+import { Parser } from "json2csv";
 
 function handleKnownErrors(err: unknown, res: Response) {
   const knownErrors: Record<string, { status: number; message: string }> = {
@@ -138,4 +139,12 @@ export async function exportCsv(req: AuthRequest, res: Response) {
   res.header("Content-Type", "text/csv");
   res.attachment(`transacciones_${new Date().toISOString().split("T")[0]}.csv`);
   return res.send(csv);
+}
+
+export async function summary(req: AuthRequest, res: Response) {
+  const month = req.query.month ? Number(req.query.month) : new Date().getMonth() + 1;
+  const year = req.query.year ? Number(req.query.year) : new Date().getFullYear();
+
+  const result = await getMonthlySummary(req.user!.userId, month, year);
+  return res.status(200).json(result);
 }

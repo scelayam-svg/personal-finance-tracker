@@ -43,3 +43,21 @@ export function getExportUrl(filters: TransactionFilters = {}): string {
   const baseUrl = api.defaults.baseURL || "";
   return `${baseUrl}/transactions/export?${params.toString()}`;
 }
+
+
+export interface MonthlySummary {
+  totalIncome: number;
+  totalExpense: number;
+  totalBalance: number;
+  expensesByCategory: { name: string; total: number }[];
+}
+
+export async function getMonthlySummary(
+  month: number,
+  year: number
+): Promise<MonthlySummary> {
+  const response = await api.get<MonthlySummary>("/transactions/summary", {
+    params: { month, year },
+  });
+  return response.data;
+}

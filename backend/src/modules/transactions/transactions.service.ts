@@ -168,3 +168,47 @@ export async function exportTransactionsToCsv(
     orderBy: { date: "desc" },
   });
 }
+
+export async function getMonthlySummary(userId: string, month: number, year: number) {
+  const startDate = new Date(year, month - 1, 1);
+  const endDate = new Date(year, month, 0, 23, 59, 59);
+
+  const transactions = await prisma.transaction.findMany({
+    where: {
+      account: { userId },
+      date: { gte: startDate, lte: endDate },
+    },
+    include: { category: true },
+  });
+
+  let totalIncome = 0;
+  let totalExpense = 0;
+  const byCategory: Record<string, { name: string; total: number }> = {};
+
+  for (const tx of transactions) {
+    const amount = Number(tx.amountInBaseCurrency);
+
+    if (tx.type === "INCOME") {
+      totalIncome += amount;
+    } else {
+      totalExpense += amount;
+      if (!byCategory[tx.categoryId]) {
+        byCategory[tx.categoryId] = { name: tx.category.name, total: 0 };
+      }
+      byCategory[tx.categoryId].total += amount;
+    }
+  }
+
+  const accounts = await prisma.account.findMany({ where: { userId } });
+  const totalBalance = accounts.reduce(
+    (sum, acc) => sum + Number(acc.initialBalance),
+    0
+  );
+
+  return {
+    totalIncome,
+    totalExpense,
+    totalBalance,
+    expensesByCategory: Object.values(byCategory),
+  };
+}
