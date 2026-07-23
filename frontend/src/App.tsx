@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
+import TransactionsPage from "./pages/TransactionsPage";
 
 function App() {
   return (
@@ -27,6 +28,16 @@ function App() {
           <ProtectedRoute>
             <Layout>
               <AccountsPage />
+            </Layout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/transactions"
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <TransactionsPage />
             </Layout>
           </ProtectedRoute>
         }
