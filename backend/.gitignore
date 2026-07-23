@@ -4,6 +4,5 @@ node_modules
 
 /generated/prisma
 
-/generated/prisma
-
-/generated/prisma
+# Compiled output
+dist
