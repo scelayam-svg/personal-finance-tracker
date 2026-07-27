@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Wallet, Landmark, CreditCard } from "lucide-react";
 import type { Account } from "../types";
 import * as accountsService from "../services/accounts.service";
+import { SkeletonCards } from "../components/Skeleton";
 
 const accountTypeLabels: Record<Account["type"], string> = {
   CASH: "Efectivo",
@@ -75,8 +76,8 @@ export default function AccountsPage() {
   }
 
   if (isLoading) {
-    return <p className="text-secondary">Cargando cuentas...</p>;
-  }
+  return <SkeletonCards count={3} />;
+}
 
   return (
     <div>

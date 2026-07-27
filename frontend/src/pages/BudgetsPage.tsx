@@ -4,6 +4,8 @@ import type { Budget, Category } from "../types";
 import * as budgetsService from "../services/budgets.service";
 import * as categoriesService from "../services/categories.service";
 import { getCategoryIcon } from "../utils/categoryIcons";
+import { SkeletonCards } from "../components/Skeleton";
+
 
 
 const monthNames = [
@@ -150,8 +152,8 @@ export default function BudgetsPage() {
       )}
 
       {isLoading ? (
-        <p className="text-secondary">Cargando presupuestos...</p>
-      ) : budgets.length === 0 ? (
+  <SkeletonCards count={3} />
+) : budgets.length === 0 ? (
         <div className="empty-state">
           <p>
             No hay presupuestos para {monthNames[month - 1]} {year}.

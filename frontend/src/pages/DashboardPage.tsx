@@ -10,6 +10,8 @@ import {
 import { useAuth } from "../hooks/useAuth";
 import * as transactionsService from "../services/transactions.service";
 import type { MonthlySummary } from "../services/transactions.service";
+import { SkeletonDashboard } from "../components/Skeleton";
+
 
 const monthNames = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -66,8 +68,8 @@ export default function DashboardPage() {
       </div>
 
       {isLoading || !summary ? (
-        <p className="text-secondary">Cargando resumen...</p>
-      ) : (
+  <SkeletonDashboard />
+) : (
         <>
           <div className="stats-grid">
             <div className="card stat-card">

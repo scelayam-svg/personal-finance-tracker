@@ -5,6 +5,8 @@ import * as transactionsService from "../services/transactions.service";
 import * as accountsService from "../services/accounts.service";
 import * as categoriesService from "../services/categories.service";
 import { getCategoryIcon } from "../utils/categoryIcons";
+import { SkeletonTable } from "../components/Skeleton";
+
 
 
 export default function TransactionsPage() {
@@ -230,8 +232,8 @@ export default function TransactionsPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-secondary">Cargando transacciones...</p>
-      ) : transactions.length === 0 ? (
+  <SkeletonTable rows={5} />
+) : transactions.length === 0 ? (
         <div className="empty-state">
           <p>No hay transacciones que coincidan con estos filtros.</p>
         </div>
