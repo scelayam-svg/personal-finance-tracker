@@ -28,37 +28,40 @@ export default function LoginPage() {
   }
 
   return (
-    <div>
-      <h1>Iniciar sesión</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Ingresando..." : "Ingresar"}
-        </button>
-      </form>
-      <p>
-        ¿No tenés cuenta? <Link to="/register">Registrate</Link>
-      </p>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Iniciar sesión</h1>
+        <p className="auth-subtitle">Llevá el control de tus finanzas.</p>
+        <form onSubmit={handleSubmit} className="form">
+          <div className="form-row">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-row">
+            <label htmlFor="password">Contraseña</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          {error && <p className="error-text">{error}</p>}
+          <button type="submit" className="btn-primary" disabled={isSubmitting}>
+            {isSubmitting ? "Ingresando..." : "Ingresar"}
+          </button>
+        </form>
+        <p className="auth-footer">
+          ¿No tenés cuenta? <Link to="/register">Registrate</Link>
+        </p>
+      </div>
     </div>
   );
 }

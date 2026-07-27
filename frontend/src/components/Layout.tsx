@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+import { LayoutDashboard, Wallet, ArrowLeftRight, PiggyBank } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 const navItems = [
-  { to: "/", label: "Dashboard" },
-  { to: "/accounts", label: "Cuentas" },
-  { to: "/transactions", label: "Transacciones" },
-  { to: "/budgets", label: "Presupuestos" },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/accounts", label: "Cuentas", icon: Wallet },
+  { to: "/transactions", label: "Transacciones", icon: ArrowLeftRight },
+  { to: "/budgets", label: "Presupuestos", icon: PiggyBank },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -16,19 +17,24 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="layout">
       <aside className="sidebar">
         <div className="sidebar-brand">Finanzas</div>
+        <div className="sidebar-brand-rule" />
         <nav className="sidebar-nav">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              className={({ isActive }) =>
-                isActive ? "sidebar-link sidebar-link-active" : "sidebar-link"
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) =>
+                  isActive ? "sidebar-link sidebar-link-active" : "sidebar-link"
+                }
+              >
+                <Icon />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
         <div className="sidebar-footer">
           <span className="sidebar-user">{user?.name}</span>
