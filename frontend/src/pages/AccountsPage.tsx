@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { Wallet, Landmark, CreditCard } from "lucide-react";
 import type { Account } from "../types";
 import * as accountsService from "../services/accounts.service";
 
@@ -7,6 +8,12 @@ const accountTypeLabels: Record<Account["type"], string> = {
   CASH: "Efectivo",
   BANK: "Banco",
   CREDIT_CARD: "Tarjeta de crédito",
+};
+
+const accountTypeIcons: Record<Account["type"], typeof Wallet> = {
+  CASH: Wallet,
+  BANK: Landmark,
+  CREDIT_CARD: CreditCard,
 };
 
 export default function AccountsPage() {
@@ -143,29 +150,33 @@ export default function AccountsPage() {
         </div>
       ) : (
         <div className="accounts-grid">
-          {accounts.map((account) => (
-            <div key={account.id} className="card account-card">
-              <div className="account-card-header">
-                <span className="account-type-badge">
-                  {accountTypeLabels[account.type]}
-                </span>
-                <button
-                  className="icon-btn"
-                  onClick={() => handleDelete(account.id)}
-                  aria-label="Eliminar cuenta"
-                >
-                  ✕
-                </button>
+          {accounts.map((account) => {
+            const Icon = accountTypeIcons[account.type];
+            return (
+              <div key={account.id} className="card account-card">
+                <div className="account-card-header">
+                  <span className="account-type-badge">
+                    <Icon size={13} />
+                    {accountTypeLabels[account.type]}
+                  </span>
+                  <button
+                    className="icon-btn"
+                    onClick={() => handleDelete(account.id)}
+                    aria-label="Eliminar cuenta"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <h3>{account.name}</h3>
+                <p className="account-balance">
+                  {Number(account.initialBalance).toLocaleString("es-CR", {
+                    style: "currency",
+                    currency: account.currency,
+                  })}
+                </p>
               </div>
-              <h3>{account.name}</h3>
-              <p className="account-balance">
-                {Number(account.initialBalance).toLocaleString("es-CR", {
-                  style: "currency",
-                  currency: account.currency,
-                })}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

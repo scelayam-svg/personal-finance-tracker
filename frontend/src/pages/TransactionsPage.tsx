@@ -4,6 +4,8 @@ import type { Account, Category, Transaction, TransactionType } from "../types";
 import * as transactionsService from "../services/transactions.service";
 import * as accountsService from "../services/accounts.service";
 import * as categoriesService from "../services/categories.service";
+import { getCategoryIcon } from "../utils/categoryIcons";
+
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -251,7 +253,15 @@ export default function TransactionsPage() {
                 <tr key={tx.id}>
                   <td>{new Date(tx.date).toLocaleDateString("es-CR")}</td>
                   <td>{tx.description || "—"}</td>
-                  <td>{tx.category.name}</td>
+                  <td>
+  <span className="category-cell">
+    {(() => {
+      const Icon = getCategoryIcon(tx.category.icon);
+      return <Icon size={15} />;
+    })()}
+    {tx.category.name}
+  </span>
+</td>
                   <td>{tx.account.name}</td>
                   <td
                     className={tx.type === "INCOME" ? "amount-income" : "amount-expense"}

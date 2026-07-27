@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import type { Budget, Category } from "../types";
 import * as budgetsService from "../services/budgets.service";
 import * as categoriesService from "../services/categories.service";
+import { getCategoryIcon } from "../utils/categoryIcons";
+
 
 const monthNames = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -165,7 +167,13 @@ export default function BudgetsPage() {
             return (
               <div key={budget.id} className="card budget-card">
                 <div className="budget-card-header">
-                  <h3>{budget.category.name}</h3>
+                  <h3 className="budget-card-title">
+  {(() => {
+    const Icon = getCategoryIcon(budget.category.icon);
+    return <Icon size={16} />;
+  })()}
+  {budget.category.name}
+</h3>
                   <button
                     className="icon-btn"
                     onClick={() => handleDelete(budget.id)}
