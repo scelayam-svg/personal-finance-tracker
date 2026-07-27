@@ -16,7 +16,7 @@ const monthNames = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ];
 
-const CHART_COLORS = ["#6366f1", "#4ade80", "#f87171", "#facc15", "#38bdf8", "#a78bfa"];
+const CHART_COLORS = ["#c9a66b", "#5fae85", "#c4685a", "#6b8fc4", "#a67bc4", "#c4a067"];
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -37,6 +37,11 @@ export default function DashboardPage() {
   function formatMoney(amount: number) {
     return amount.toLocaleString("es-CR", { style: "currency", currency: "CRC" });
   }
+
+  const sortedCategories = summary
+    ? [...summary.expensesByCategory].sort((a, b) => b.total - a.total)
+    : [];
+  const maxCategoryTotal = sortedCategories.length > 0 ? sortedCategories[0].total : 0;
 
   return (
     <div>
@@ -83,44 +88,75 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="card chart-card">
-            <h2>Gasto por categoría</h2>
-            {summary.expensesByCategory.length === 0 ? (
-              <p className="text-secondary">
-                No hay gastos registrados en {monthNames[month - 1]} {year}.
-              </p>
-            ) : (
-              <ResponsiveContainer width="100%" height={320}>
-                <PieChart>
-                  <Pie
-                    data={summary.expensesByCategory}
-                    dataKey="total"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={110}
-                    label={(entry) => entry.name}
-                  >
-                    {summary.expensesByCategory.map((_, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={CHART_COLORS[index % CHART_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(value) => formatMoney(Number(value))}
-                    contentStyle={{
-                      background: "#1a2129",
-                      border: "1px solid #2a333d",
-                      borderRadius: 8,
-                      color: "#e8eaed",
-                    }}
-                  />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
+          <div className="dashboard-charts">
+            <div className="card chart-card">
+              <h2>Gasto por categoría</h2>
+              {summary.expensesByCategory.length === 0 ? (
+                <p className="text-secondary">
+                  No hay gastos registrados en {monthNames[month - 1]} {year}.
+                </p>
+              ) : (
+                <ResponsiveContainer width="100%" height={280}>
+                  <PieChart>
+                    <Pie
+                      data={summary.expensesByCategory}
+                      dataKey="total"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={95}
+                      label={(entry) => entry.name}
+                    >
+                      {summary.expensesByCategory.map((_, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={CHART_COLORS[index % CHART_COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => formatMoney(Number(value))}
+                      contentStyle={{
+                        background: "#1b232c",
+                        border: "1px solid #2c3641",
+                        borderRadius: 8,
+                        color: "#edeff2",
+                      }}
+                    />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+
+            <div className="card chart-card">
+              <h2>Ranking de categorías</h2>
+              {sortedCategories.length === 0 ? (
+                <p className="text-secondary">Sin datos para este período.</p>
+              ) : (
+                <div className="ranking-bars">
+                  {sortedCategories.map((cat, index) => (
+                    <div key={cat.name} className="ranking-row">
+                      <div className="ranking-row-header">
+                        <span className="ranking-row-name">{cat.name}</span>
+                        <span className="ranking-row-amount">
+                          {formatMoney(cat.total)}
+                        </span>
+                      </div>
+                      <div className="ranking-bar-track">
+                        <div
+                          className="ranking-bar-fill"
+                          style={{
+                            width: `${(cat.total / maxCategoryTotal) * 100}%`,
+                            background: CHART_COLORS[index % CHART_COLORS.length],
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}
