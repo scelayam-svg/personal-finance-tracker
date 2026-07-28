@@ -8,6 +8,7 @@ export interface FixedExpense {
   amount: string;
   currency: "CRC" | "USD";
   frequency: Frequency;
+  accountId: string;
   categoryId: string | null;
   category: { id: string; name: string; icon: string | null } | null;
 }
@@ -18,6 +19,7 @@ export interface Income {
   amount: string;
   currency: "CRC" | "USD";
   frequency: Frequency;
+  accountId: string;
 }
 
 export interface MonthlyPlanSummary {
@@ -43,8 +45,18 @@ export interface MonthlyPlanSummary {
   }[];
 }
 
+export interface GenerateResult {
+  generatedCount: number;
+  transactionIds: string[];
+}
+
 export async function getSummary(): Promise<MonthlyPlanSummary> {
   const response = await api.get<MonthlyPlanSummary>("/fixed-expenses/summary");
+  return response.data;
+}
+
+export async function generatePendingTransactions(): Promise<GenerateResult> {
+  const response = await api.post<GenerateResult>("/fixed-expenses/generate");
   return response.data;
 }
 
@@ -58,6 +70,7 @@ export async function createFixedExpense(input: {
   amount: number;
   currency: "CRC" | "USD";
   frequency: Frequency;
+  accountId: string;
   categoryId?: string;
 }): Promise<FixedExpense> {
   const response = await api.post<FixedExpense>("/fixed-expenses/expenses", input);
@@ -78,6 +91,7 @@ export async function createIncome(input: {
   amount: number;
   currency: "CRC" | "USD";
   frequency: Frequency;
+  accountId: string;
 }): Promise<Income> {
   const response = await api.post<Income>("/fixed-expenses/incomes", input);
   return response.data;

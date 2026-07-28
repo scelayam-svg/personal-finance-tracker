@@ -1111,6 +1111,15 @@ a {
   }
 }
 
+.success-text {
+  color: var(--color-income);
+  font-size: 14px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: rgba(61, 214, 140, 0.1);
+  border: 1px solid rgba(61, 214, 140, 0.3);
+  border-radius: var(--radius);
+}
 
 
 

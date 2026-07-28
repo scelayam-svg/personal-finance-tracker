@@ -8,6 +8,7 @@ import {
   listIncomeEntries,
   removeIncome,
   summary,
+  generateTransactions,
 } from "./fixedExpenses.controller";
 
 const router = Router();
@@ -15,6 +16,7 @@ const router = Router();
 router.use(requireAuth);
 
 router.get("/summary", summary);
+router.post("/generate", generateTransactions);
 
 router.post("/expenses", createExpense);
 router.get("/expenses", listExpenses);

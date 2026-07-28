@@ -3,12 +3,14 @@ import type { FormEvent } from "react";
 import { Plus, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import * as service from "../services/fixedExpenses.service";
+import * as accountsService from "../services/accounts.service";
 import type {
   MonthlyPlanSummary,
   FixedExpense,
   Income,
   Frequency,
 } from "../services/fixedExpenses.service";
+import type { Account } from "../types";
 
 const frequencyLabels: Record<Frequency, string> = {
   MONTHLY: "Mensual",
@@ -19,34 +21,48 @@ export default function FixedExpensesPage() {
   const [summary, setSummary] = useState<MonthlyPlanSummary | null>(null);
   const [expenses, setExpenses] = useState<FixedExpense[]>([]);
   const [incomes, setIncomes] = useState<Income[]>([]);
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [generatedNotice, setGeneratedNotice] = useState("");
 
   const [showExpenseForm, setShowExpenseForm] = useState(false);
   const [expenseName, setExpenseName] = useState("");
   const [expenseAmount, setExpenseAmount] = useState("");
   const [expenseCurrency, setExpenseCurrency] = useState<"CRC" | "USD">("CRC");
   const [expenseFrequency, setExpenseFrequency] = useState<Frequency>("MONTHLY");
+  const [expenseAccountId, setExpenseAccountId] = useState("");
 
   const [showIncomeForm, setShowIncomeForm] = useState(false);
   const [incomeName, setIncomeName] = useState("");
   const [incomeAmount, setIncomeAmount] = useState("");
   const [incomeCurrency, setIncomeCurrency] = useState<"CRC" | "USD">("CRC");
   const [incomeFrequency, setIncomeFrequency] = useState<Frequency>("MONTHLY");
+  const [incomeAccountId, setIncomeAccountId] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function loadAll() {
     setIsLoading(true);
     try {
-      const [summaryData, expensesData, incomesData] = await Promise.all([
+      await service.generatePendingTransactions().then((result) => {
+        if (result.generatedCount > 0) {
+          setGeneratedNotice(
+            `Se generaron ${result.generatedCount} transacción(es) automática(s) desde tus gastos fijos e ingresos.`
+          );
+        }
+      });
+
+      const [summaryData, expensesData, incomesData, accountsData] = await Promise.all([
         service.getSummary(),
         service.getFixedExpenses(),
         service.getIncomes(),
+        accountsService.getAccounts(),
       ]);
       setSummary(summaryData);
       setExpenses(expensesData);
       setIncomes(incomesData);
+      setAccounts(accountsData);
     } catch {
       setError("No se pudo cargar la información");
     } finally {
@@ -67,9 +83,11 @@ export default function FixedExpensesPage() {
         amount: Number(expenseAmount),
         currency: expenseCurrency,
         frequency: expenseFrequency,
+        accountId: expenseAccountId,
       });
       setExpenseName("");
       setExpenseAmount("");
+      setExpenseAccountId("");
       setShowExpenseForm(false);
       await loadAll();
     } catch {
@@ -88,9 +106,11 @@ export default function FixedExpensesPage() {
         amount: Number(incomeAmount),
         currency: incomeCurrency,
         frequency: incomeFrequency,
+        accountId: incomeAccountId,
       });
       setIncomeName("");
       setIncomeAmount("");
+      setIncomeAccountId("");
       setShowIncomeForm(false);
       await loadAll();
     } catch {
@@ -129,6 +149,9 @@ export default function FixedExpensesPage() {
       </div>
 
       {error && <p className="error-text">{error}</p>}
+      {generatedNotice && (
+        <p className="success-text">{generatedNotice}</p>
+      )}
 
       <div className={`hero-card ${isPositive ? "hero-card-positive" : "hero-card-negative"}`}>
         <div className="hero-card-icon">
@@ -269,6 +292,22 @@ export default function FixedExpensesPage() {
                   <option value="BIWEEKLY">Quincenal</option>
                 </select>
               </div>
+              <div className="form-row">
+                <label htmlFor="incomeAccountId">Cuenta destino</label>
+                <select
+                  id="incomeAccountId"
+                  value={incomeAccountId}
+                  onChange={(e) => setIncomeAccountId(e.target.value)}
+                  required
+                >
+                  <option value="">Seleccioná una cuenta</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({a.currency})
+                    </option>
+                  ))}
+                </select>
+              </div>
               <button type="submit" className="btn-primary" disabled={isSubmitting}>
                 Guardar
               </button>
@@ -363,6 +402,22 @@ export default function FixedExpensesPage() {
                 >
                   <option value="MONTHLY">Mensual</option>
                   <option value="BIWEEKLY">Quincenal</option>
+                </select>
+              </div>
+              <div className="form-row">
+                <label htmlFor="expenseAccountId">Cuenta destino</label>
+                <select
+                  id="expenseAccountId"
+                  value={expenseAccountId}
+                  onChange={(e) => setExpenseAccountId(e.target.value)}
+                  required
+                >
+                  <option value="">Seleccioná una cuenta</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({a.currency})
+                    </option>
+                  ))}
                 </select>
               </div>
               <button type="submit" className="btn-primary" disabled={isSubmitting}>

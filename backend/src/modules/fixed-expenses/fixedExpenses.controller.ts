@@ -10,10 +10,12 @@ import {
   listIncomes,
   deleteIncome,
   getMonthlyPlanSummary,
+  generatePendingTransactions,
 } from "./fixedExpenses.service";
 
 function handleKnownErrors(err: unknown, res: Response) {
   const knownErrors: Record<string, { status: number; message: string }> = {
+    ACCOUNT_NOT_FOUND: { status: 404, message: "Cuenta no encontrada" },
     CATEGORY_NOT_FOUND: { status: 404, message: "Categoría no encontrada" },
     FIXED_EXPENSE_NOT_FOUND: { status: 404, message: "Gasto fijo no encontrado" },
     INCOME_NOT_FOUND: { status: 404, message: "Ingreso no encontrado" },
@@ -66,8 +68,14 @@ export async function createIncomeEntry(req: AuthRequest, res: Response) {
     return res.status(400).json({ error: parsed.error.flatten().fieldErrors });
   }
 
-  const income = await createIncome(req.user!.userId, parsed.data);
-  return res.status(201).json(income);
+  try {
+    const income = await createIncome(req.user!.userId, parsed.data);
+    return res.status(201).json(income);
+  } catch (err) {
+    const handled = handleKnownErrors(err, res);
+    if (handled) return handled;
+    throw err;
+  }
 }
 
 export async function listIncomeEntries(req: AuthRequest, res: Response) {
@@ -89,5 +97,10 @@ export async function removeIncome(req: AuthRequest, res: Response) {
 
 export async function summary(req: AuthRequest, res: Response) {
   const result = await getMonthlyPlanSummary(req.user!.userId);
+  return res.status(200).json(result);
+}
+
+export async function generateTransactions(req: AuthRequest, res: Response) {
+  const result = await generatePendingTransactions(req.user!.userId);
   return res.status(200).json(result);
 }
