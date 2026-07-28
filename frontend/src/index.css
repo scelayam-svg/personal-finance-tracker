@@ -1161,5 +1161,91 @@ a {
   border-radius: var(--radius);
 }
 
+.insights-card {
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, rgba(139, 127, 232, 0.06), var(--color-surface) 55%);
+  border-color: rgba(139, 127, 232, 0.25);
+}
+
+.insights-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.insights-header-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b7fe8, #ff6b4a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.insights-card h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insight-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease;
+}
+
+.insight-row:hover {
+  transform: translateX(2px);
+}
+
+.insight-row svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.insight-warning {
+  background: rgba(255, 92, 122, 0.08);
+  border-color: rgba(255, 92, 122, 0.2);
+  color: var(--color-text);
+}
+
+.insight-warning svg {
+  color: var(--color-expense);
+}
+
+.insight-positive {
+  background: rgba(61, 214, 140, 0.08);
+  border-color: rgba(61, 214, 140, 0.2);
+  color: var(--color-text);
+}
+
+.insight-positive svg {
+  color: var(--color-income);
+}
+
+.insight-info {
+  background: rgba(139, 127, 232, 0.08);
+  border-color: rgba(139, 127, 232, 0.2);
+  color: var(--color-text);
+}
+
+.insight-info svg {
+  color: var(--color-brand-secondary);
+}
 
 

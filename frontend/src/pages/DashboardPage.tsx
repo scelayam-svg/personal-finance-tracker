@@ -7,11 +7,14 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { AlertTriangle, TrendingUp, Info, Sparkles } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import * as transactionsService from "../services/transactions.service";
 import * as accountsService from "../services/accounts.service";
+import * as insightsService from "../services/insights.service";
 import type { MonthlySummary } from "../services/transactions.service";
 import type { Account, Transaction } from "../types";
+import type { Insight } from "../services/insights.service";
 import { getCategoryIcon } from "../utils/categoryIcons";
 
 const monthNames = [
@@ -21,6 +24,12 @@ const monthNames = [
 
 const CHART_COLORS = ["#ff6b4a", "#8b7fe8", "#3dd68c", "#ff5c7a", "#4ecdc4", "#ffc857"];
 
+const insightIcons = {
+  warning: AlertTriangle,
+  positive: TrendingUp,
+  info: Info,
+};
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const now = new Date();
@@ -29,6 +38,7 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<MonthlySummary | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
+  const [insights, setInsights] = useState<Insight[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -37,11 +47,13 @@ export default function DashboardPage() {
       transactionsService.getMonthlySummary(month, year),
       accountsService.getAccounts(),
       transactionsService.getTransactions({ page: 1, limit: 5 }),
+      insightsService.getInsights().catch(() => []),
     ])
-      .then(([summaryData, accountsData, transactionsData]) => {
+      .then(([summaryData, accountsData, transactionsData, insightsData]) => {
         setSummary(summaryData);
         setAccounts(accountsData);
         setRecentTransactions(transactionsData.data);
+        setInsights(insightsData);
       })
       .finally(() => setIsLoading(false));
   }, [month, year]);
@@ -103,6 +115,28 @@ export default function DashboardPage() {
         <p className="text-secondary">Cargando resumen...</p>
       ) : (
         <>
+          {insights.length > 0 && (
+            <div className="card insights-card">
+              <div className="insights-header">
+                <div className="insights-header-icon">
+                  <Sparkles size={16} />
+                </div>
+                <h2>Consejos del mes</h2>
+              </div>
+              <div className="insights-list">
+                {insights.map((insight, index) => {
+                  const Icon = insightIcons[insight.type];
+                  return (
+                    <div key={index} className={`insight-row insight-${insight.type}`}>
+                      <Icon size={16} />
+                      <span>{insight.message}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="stats-grid">
             <div className="card stat-card">
               <span className="text-secondary">Balance total</span>
@@ -165,10 +199,10 @@ export default function DashboardPage() {
                     <Tooltip
                       formatter={(value) => formatMoney(Number(value))}
                       contentStyle={{
-                        background: "#1b232c",
-                        border: "1px solid #2c3641",
+                        background: "#131417",
+                        border: "1px solid #26282d",
                         borderRadius: 8,
-                        color: "#edeff2",
+                        color: "#f2f3f5",
                       }}
                     />
                     <Legend />
