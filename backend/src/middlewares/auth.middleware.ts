@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { verifyToken, JwtPayload } from "../utils/jwt";
+import { verifyAccessToken, JwtPayload } from "../utils/jwt";
 
 export interface AuthRequest extends Request {
   user?: JwtPayload;
@@ -15,7 +15,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   const token = authHeader.split(" ")[1];
 
   try {
-    const payload = verifyToken(token);
+    const payload = verifyAccessToken(token);
     req.user = payload;
     next();
   } catch {

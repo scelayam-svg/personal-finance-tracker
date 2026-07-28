@@ -2,6 +2,7 @@ import { createContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import type { User } from "../types";
 import * as authService from "../services/auth.service";
+import { setAccessToken } from "../services/api";
 
 interface AuthContextType {
   user: User | null;
@@ -9,7 +10,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,33 +20,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const storedToken = localStorage.getItem("token");
-
-    if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser));
-    }
-
-    setIsLoading(false);
+    authService
+      .refresh()
+      .then((result) => {
+        setAccessToken(result.accessToken);
+        setUser(result.user);
+      })
+      .catch(() => {
+        setAccessToken(null);
+        setUser(null);
+      })
+      .finally(() => setIsLoading(false));
   }, []);
 
   async function login(email: string, password: string) {
-    const response = await authService.login(email, password);
-    localStorage.setItem("token", response.token);
-    localStorage.setItem("user", JSON.stringify(response.user));
-    setUser(response.user);
+    const result = await authService.login(email, password);
+    setAccessToken(result.accessToken);
+    setUser(result.user);
   }
 
   async function register(name: string, email: string, password: string) {
-    const response = await authService.register(name, email, password);
-    localStorage.setItem("token", response.token);
-    localStorage.setItem("user", JSON.stringify(response.user));
-    setUser(response.user);
+    const result = await authService.register(name, email, password);
+    setAccessToken(result.accessToken);
+    setUser(result.user);
   }
 
-  function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+  async function logout() {
+    await authService.logout();
+    setAccessToken(null);
     setUser(null);
   }
 

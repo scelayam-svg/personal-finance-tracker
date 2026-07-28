@@ -1,16 +1,15 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./modules/auth/auth.routes";
 import accountsRoutes from "./modules/accounts/accounts.routes";
 import categoriesRoutes from "./modules/categories/categories.routes";
 import transactionsRoutes from "./modules/transactions/transactions.routes";
 import budgetsRoutes from "./modules/budgets/budgets.routes";
-import { errorHandler } from "./middlewares/error.middleware";
 import fixedExpensesRoutes from "./modules/fixed-expenses/fixedExpenses.routes";
-
-
+import { errorHandler } from "./middlewares/error.middleware";
 
 const app = express();
 
@@ -22,13 +21,15 @@ app.use(helmet());
 app.use(
   cors({
     origin: allowedOrigins,
+    credentials: true,
   })
 );
 app.use(express.json());
+app.use(cookieParser());
 
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 10, // máximo 10 intentos por ventana
+  windowMs: 15 * 60 * 1000,
+  max: 10,
   message: { error: "Demasiados intentos. Intentá de nuevo en unos minutos." },
   standardHeaders: true,
   legacyHeaders: false,
