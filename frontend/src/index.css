@@ -166,7 +166,12 @@ a {
     width: 100%;
     flex-direction: row;
     align-items: center;
-    padding: 12px 16px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .sidebar-brand {
+    display: none;
   }
 
   .sidebar-brand-rule {
@@ -175,11 +180,43 @@ a {
 
   .sidebar-nav {
     flex-direction: row;
+    flex: 1;
+    overflow-x: auto;
+    min-width: 0;
   }
 
   .sidebar-link span {
     display: none;
   }
+
+  .sidebar-link {
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    flex-direction: row;
+    border-top: none;
+    padding-top: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-user {
+    display: none;
+  }
+
+  .sidebar-logout-text {
+    display: none;
+  }
+
+  .sidebar-logout {
+    flex-shrink: 0;
+    padding: 8px;
+  }
+
+  .content {
+    padding: 20px;
+  }
+}
 
   .sidebar-footer {
     flex-direction: row;
@@ -190,7 +227,7 @@ a {
   .content {
     padding: 20px;
   }
-}
+
 
 /* ===== Page structure ===== */
 

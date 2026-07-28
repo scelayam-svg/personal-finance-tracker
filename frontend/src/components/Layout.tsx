@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Wallet, ArrowLeftRight, PiggyBank, Receipt } from "lucide-react";
+import { LayoutDashboard, Wallet, ArrowLeftRight, PiggyBank, Receipt, LogOut } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 const navItems = [
@@ -40,7 +40,8 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="sidebar-footer">
           <span className="sidebar-user">{user?.name}</span>
           <button onClick={logout} className="sidebar-logout">
-            Cerrar sesión
+            <LogOut size={14} />
+            <span className="sidebar-logout-text">Cerrar sesión</span>
           </button>
         </div>
       </aside>
