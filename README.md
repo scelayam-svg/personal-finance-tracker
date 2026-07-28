@@ -2,7 +2,7 @@
 
 Aplicación web para el seguimiento de finanzas personales: cuentas en múltiples monedas, transacciones, presupuestos por categoría, gastos fijos con generación automática de movimientos, y un asistente que analiza el comportamiento financiero del usuario y genera consejos.
 
-**Demo pública:** https://personal-finance-tracker-nine-lac.vercel.app
+**Demo pública:** https://mibudgetly.vercel.app
 **Repositorio:** https://github.com/scelayam-svg/personal-finance-tracker
 
 Para probar la aplicación, registrate con cualquier email y contraseña desde la pantalla de registro — no hay credenciales de demo compartidas, cada persona que la prueba usa su propia cuenta aislada.
