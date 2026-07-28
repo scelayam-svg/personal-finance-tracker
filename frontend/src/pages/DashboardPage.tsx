@@ -9,16 +9,17 @@ import {
 } from "recharts";
 import { useAuth } from "../hooks/useAuth";
 import * as transactionsService from "../services/transactions.service";
+import * as accountsService from "../services/accounts.service";
 import type { MonthlySummary } from "../services/transactions.service";
-import { SkeletonDashboard } from "../components/Skeleton";
-
+import type { Account, Transaction } from "../types";
+import { getCategoryIcon } from "../utils/categoryIcons";
 
 const monthNames = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
 ];
 
-const CHART_COLORS = ["#c9a66b", "#5fae85", "#c4685a", "#6b8fc4", "#a67bc4", "#c4a067"];
+const CHART_COLORS = ["#ff6b4a", "#8b7fe8", "#3dd68c", "#ff5c7a", "#4ecdc4", "#ffc857"];
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -26,18 +27,39 @@ export default function DashboardPage() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
   const [summary, setSummary] = useState<MonthlySummary | null>(null);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [recentTransactions, setRecentTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     setIsLoading(true);
-    transactionsService
-      .getMonthlySummary(month, year)
-      .then(setSummary)
+    Promise.all([
+      transactionsService.getMonthlySummary(month, year),
+      accountsService.getAccounts(),
+      transactionsService.getTransactions({ page: 1, limit: 5 }),
+    ])
+      .then(([summaryData, accountsData, transactionsData]) => {
+        setSummary(summaryData);
+        setAccounts(accountsData);
+        setRecentTransactions(transactionsData.data);
+      })
       .finally(() => setIsLoading(false));
   }, [month, year]);
 
-  function formatMoney(amount: number) {
-    return amount.toLocaleString("es-CR", { style: "currency", currency: "CRC" });
+  function formatMoney(amount: number, currency: string = "CRC") {
+    return amount.toLocaleString("es-CR", { style: "currency", currency });
+  }
+
+  function formatRelativeDate(dateStr: string) {
+    const date = new Date(dateStr);
+    const today = new Date();
+    const diffDays = Math.floor(
+      (today.setHours(0, 0, 0, 0) - date.setHours(0, 0, 0, 0)) / (1000 * 60 * 60 * 24)
+    );
+    if (diffDays === 0) return "Hoy";
+    if (diffDays === 1) return "Ayer";
+    if (diffDays > 1 && diffDays < 7) return `Hace ${diffDays} días`;
+    return new Date(dateStr).toLocaleDateString("es-CR");
   }
 
   const sortedCategories = summary
@@ -45,10 +67,20 @@ export default function DashboardPage() {
     : [];
   const maxCategoryTotal = sortedCategories.length > 0 ? sortedCategories[0].total : 0;
 
+  const firstName = user?.name?.split(" ")[0] ?? "";
+  const now2 = new Date();
+  const hour = now2.getHours();
+  const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+
   return (
     <div>
       <div className="page-header">
-        <h1>Hola, {user?.name?.split(" ")[0]}</h1>
+        <div>
+          <h1>{greeting}, {firstName}</h1>
+          <p className="page-subtitle">
+            Tu dinero en {accounts.length} {accounts.length === 1 ? "cuenta" : "cuentas"} · resumen de {monthNames[month - 1]} {year}
+          </p>
+        </div>
         <div className="filters-bar">
           <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
             {monthNames.map((name, index) => (
@@ -68,8 +100,8 @@ export default function DashboardPage() {
       </div>
 
       {isLoading || !summary ? (
-  <SkeletonDashboard />
-) : (
+        <p className="text-secondary">Cargando resumen...</p>
+      ) : (
         <>
           <div className="stats-grid">
             <div className="card stat-card">
@@ -89,6 +121,20 @@ export default function DashboardPage() {
               </span>
             </div>
           </div>
+
+          {accounts.length > 0 && (
+            <div className="accounts-strip">
+              {accounts.map((account) => (
+                <div key={account.id} className="account-strip-card">
+                  <span className="account-strip-name">{account.name}</span>
+                  <span className="account-strip-balance">
+                    {formatMoney(Number(account.initialBalance), account.currency)}
+                  </span>
+                  <span className="account-strip-currency">{account.currency}</span>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="dashboard-charts">
             <div className="card chart-card">
@@ -159,6 +205,45 @@ export default function DashboardPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="card recent-transactions-card">
+            <div className="section-header">
+              <h2>Últimas transacciones</h2>
+            </div>
+            {recentTransactions.length === 0 ? (
+              <p className="text-secondary">Todavía no hay transacciones registradas.</p>
+            ) : (
+              <div className="recent-list">
+                {recentTransactions.map((tx) => {
+                  const Icon = getCategoryIcon(tx.category.icon);
+                  return (
+                    <div key={tx.id} className="recent-row">
+                      <div className="recent-row-icon">
+                        <Icon size={16} />
+                      </div>
+                      <div className="recent-row-info">
+                        <span className="recent-row-name">
+                          {tx.description || tx.category.name}
+                        </span>
+                        <span className="recent-row-meta">
+                          {tx.category.name} · {tx.account.name} ·{" "}
+                          {formatRelativeDate(tx.date)}
+                        </span>
+                      </div>
+                      <span
+                        className={
+                          tx.type === "INCOME" ? "amount-income" : "amount-expense"
+                        }
+                      >
+                        {tx.type === "INCOME" ? "+" : "-"}
+                        {formatMoney(Number(tx.amount), tx.account.currency)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </>
       )}

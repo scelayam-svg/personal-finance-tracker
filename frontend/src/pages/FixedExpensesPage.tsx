@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Plus, TrendingUp, TrendingDown, Trash2 } from "lucide-react";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import * as service from "../services/fixedExpenses.service";
 import type {
   MonthlyPlanSummary,
@@ -145,6 +146,68 @@ export default function FixedExpensesPage() {
             <strong className="amount-expense">{formatMoney(summary.totalExpensesMonthly)}</strong>{" "}
             gastos fijos
           </span>
+        </div>
+      </div>
+
+      <div className="card chart-card" style={{ marginBottom: 16 }}>
+        <h2>Distribución del ingreso mensual</h2>
+        <div className="donut-modern-wrapper">
+          <div className="donut-modern-chart">
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: "Gastos fijos", value: Math.max(summary.totalExpensesMonthly, 0) },
+                    { name: "Disponible", value: Math.max(summary.remainingMonthly, 0) },
+                  ]}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={72}
+                  outerRadius={95}
+                  paddingAngle={4}
+                  cornerRadius={12}
+                  startAngle={90}
+                  endAngle={-270}
+                >
+                  <Cell fill="#ff6b4a" />
+                  <Cell fill="#3dd68c" />
+                </Pie>
+                <Tooltip
+                  formatter={(value) => formatMoney(Number(value))}
+                  contentStyle={{
+                    background: "#131417",
+                    border: "1px solid #26282d",
+                    borderRadius: 8,
+                    color: "#f2f3f5",
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="donut-modern-center">
+              <span className="donut-modern-center-label">Disponible</span>
+              <span className="donut-modern-center-value">
+                {formatMoney(summary.remainingMonthly)}
+              </span>
+            </div>
+          </div>
+          <div className="donut-modern-legend">
+            <div className="donut-legend-item">
+              <span className="allocation-dot" style={{ background: "#ff6b4a" }} />
+              <span className="donut-legend-label">Gastos fijos</span>
+              <span className="donut-legend-value">
+                {formatMoney(summary.totalExpensesMonthly)}
+              </span>
+            </div>
+            <div className="donut-legend-item">
+              <span className="allocation-dot" style={{ background: "#3dd68c" }} />
+              <span className="donut-legend-label">Disponible</span>
+              <span className="donut-legend-value">
+                {formatMoney(summary.remainingMonthly)}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 

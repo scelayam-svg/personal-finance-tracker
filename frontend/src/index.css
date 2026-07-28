@@ -1,16 +1,17 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
-  --color-bg: #12181f;
-  --color-surface: #1b232c;
-  --color-surface-hover: #212b35;
-  --color-border: #2c3641;
-  --color-text: #edeff2;
-  --color-text-secondary: #8d97a3;
-  --color-income: #5fae85;
-  --color-expense: #c4685a;
-  --color-brand: #c9a66b;
-  --color-brand-hover: #d9b87d;
+  --color-bg: #0a0b0d;
+  --color-surface: #131417;
+  --color-surface-hover: #1c1e22;
+  --color-border: #26282d;
+  --color-text: #f2f3f5;
+  --color-text-secondary: #8b8f96;
+  --color-income: #3dd68c;
+  --color-expense: #ff5c7a;
+  --color-brand: #ff6b4a;
+  --color-brand-hover: #ff8266;
+  --color-brand-secondary: #8b7fe8;
   --color-brand-ink: #12181f;
 
   --font-sans: "Inter", -apple-system, sans-serif;
@@ -766,11 +767,11 @@ a {
 }
 
 .hero-card-positive {
-  background: linear-gradient(135deg, rgba(95, 174, 133, 0.12), var(--color-surface) 60%);
+  background: linear-gradient(135deg, rgba(61, 214, 140, 0.14), var(--color-surface) 60%);
 }
 
 .hero-card-negative {
-  background: linear-gradient(135deg, rgba(196, 104, 90, 0.14), var(--color-surface) 60%);
+  background: linear-gradient(135deg, rgba(255, 92, 122, 0.16), var(--color-surface) 60%);
 }
 
 .hero-card-icon {
@@ -904,4 +905,212 @@ a {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.page-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* ===== Accounts strip ===== */
+
+.accounts-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin-bottom: 24px;
+  padding-bottom: 4px;
+}
+
+.account-strip-card {
+  flex-shrink: 0;
+  min-width: 160px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.account-strip-name {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.account-strip-balance {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-strip-currency {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-brand);
+}
+
+/* ===== Recent transactions (dashboard) ===== */
+
+.recent-transactions-card {
+  margin-top: 16px;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recent-row:last-child {
+  border-bottom: none;
+}
+
+.recent-row-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.recent-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recent-row-name {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recent-row-meta {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.donut-modern-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.donut-modern-chart {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 260px;
+}
+
+.donut-modern-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-modern-center-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.donut-modern-center-value {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-modern-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 220px;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.donut-legend-label {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.donut-legend-value {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.allocation-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-modern-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 220px;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.donut-legend-label {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .donut-modern-wrapper {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+
+
 
