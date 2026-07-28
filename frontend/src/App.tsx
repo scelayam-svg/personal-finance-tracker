@@ -7,6 +7,7 @@ import DashboardPage from "./pages/DashboardPage";
 import AccountsPage from "./pages/AccountsPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import BudgetsPage from "./pages/BudgetsPage";
+import FixedExpensesPage from "./pages/FixedExpensesPage";
 
 function App() {
   return (
@@ -51,6 +52,16 @@ function App() {
               <BudgetsPage />
             </Layout>
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/fixed-expenses"
+        element={
+          <ProtectedRoute>
+             <Layout>
+              <FixedExpensesPage />
+            </Layout>
+           </ProtectedRoute>
         }
       />
     </Routes>

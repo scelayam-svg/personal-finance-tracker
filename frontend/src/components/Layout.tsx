@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Wallet, ArrowLeftRight, PiggyBank } from "lucide-react";
+import { LayoutDashboard, Wallet, ArrowLeftRight, PiggyBank, Receipt } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 const navItems = [
@@ -8,6 +8,7 @@ const navItems = [
   { to: "/accounts", label: "Cuentas", icon: Wallet },
   { to: "/transactions", label: "Transacciones", icon: ArrowLeftRight },
   { to: "/budgets", label: "Presupuestos", icon: PiggyBank },
+  { to: "/fixed-expenses", label: "Gastos Fijos", icon: Receipt },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
