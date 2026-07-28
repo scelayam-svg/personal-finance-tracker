@@ -41,6 +41,8 @@ model User {
   accounts   Account[]
   budgets    Budget[]
   categories Category[]
+  fixedExpenses  FixedExpense[]
+  incomes        Income[]
 
   @@map("users")
 }
@@ -74,6 +76,7 @@ model Category {
 
   transactions Transaction[]
   budgets      Budget[]
+  fixedExpenses  FixedExpense[]
 
   createdAt DateTime @default(now())
 
@@ -123,3 +126,46 @@ model Budget {
   @@unique([userId, categoryId, month, year])
   @@map("budgets")
 }
+
+enum Frequency {
+  MONTHLY
+  BIWEEKLY
+}
+
+model FixedExpense {
+  id         String    @id @default(uuid())
+  name       String
+  amount     Decimal   @db.Decimal(14, 2)
+  currency   Currency
+  frequency  Frequency
+
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("fixed_expenses")
+}
+
+model Income {
+  id          String    @id @default(uuid())
+  name        String
+  amount      Decimal   @db.Decimal(14, 2)
+  currency    Currency
+  frequency   Frequency
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("incomes")
+}
+
